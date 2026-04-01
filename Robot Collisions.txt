@@ -1,0 +1,46 @@
+class Solution:
+    def survivedRobotsHealths(self, positions: List[int], healths: List[int], directions: str) -> List[int]:
+        
+        n = len(positions)
+        
+        # Step 1: Sort by position
+        robots = sorted([(positions[i], healths[i], directions[i], i) for i in range(n)])
+        
+        stack = []  # store indices of robots moving right
+        alive = [True] * n
+        
+        # Convert healths to mutable list
+        health = healths[:]
+        
+        for pos, h, d, idx in robots:
+            
+            if d == 'R':
+                stack.append(idx)
+            else:  # 'L'
+                
+                while stack and health[idx] > 0:
+                    top = stack[-1]
+                    
+                    if health[top] < health[idx]:
+                        alive[top] = False
+                        stack.pop()
+                        health[idx] -= 1
+                        
+                    elif health[top] > health[idx]:
+                        alive[idx] = False
+                        health[top] -= 1
+                        break
+                        
+                    else:
+                        alive[top] = False
+                        alive[idx] = False
+                        stack.pop()
+                        break
+        
+        # Step 4: Collect survivors in original order
+        result = []
+        for i in range(n):
+            if alive[i]:
+                result.append(health[i])
+        
+        return result
